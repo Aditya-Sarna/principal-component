@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Principal Component — Example Chat</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+    :root {
+      --ink: #1a1a1a; --muted: #4a5560; --rule: #c8cdd3;
+      --paper: #faf9f7; --panel: #fff; --accent: #1f4e79;
+      --base: #3d5a80; --ctrl: #2a6f4e; --org: #8b4513;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--ink);
+      font-family: "EB Garamond", Palatino, Georgia, serif;
+      background: linear-gradient(180deg, #eef1f4, #e8ecf0);
+      min-height: 100vh;
+    }
+    header {
+      max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.4rem .5rem;
+    }
+    .journal {
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--accent); margin: 0 0 .4rem;
+    }
+    h1 { font-size: 1.85rem; margin: 0 0 .35rem; letter-spacing: -.015em; }
+    .sub { color: var(--muted); font-style: italic; margin: 0 0 1rem; max-width: 42rem; }
+    nav {
+      display: flex; flex-wrap: wrap; gap: .75rem 1.1rem; align-items: center;
+      margin-bottom: .75rem; font-family: "IBM Plex Mono", Menlo, monospace; font-size: .78rem;
+    }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    main { max-width: 1100px; margin: 0 auto; padding: 0 1.4rem 3rem; }
+    .starters {
+      display: grid; grid-template-columns: 1fr; gap: .65rem; margin: 1rem 0 1.5rem;
+    }
+    .starter {
+      text-align: left; cursor: pointer;
+      background: var(--panel); border: 1px solid var(--rule);
+      padding: .85rem 1rem; font: inherit; color: inherit;
+    }
+    .starter:hover { border-color: var(--accent); }
+    .starter:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .starter .tag {
+      font-family: "IBM Plex Mono", Menlo, monospace; font-size: .68rem;
+      letter-spacing: .04em; text-transform: uppercase; color: var(--accent);
+    }
+    .starter .short { font-weight: 600; margin: .2rem 0 .35rem; font-size: 1.05rem; }
+    .starter .ctx {
+      color: var(--muted); font-size: .92rem; line-height: 1.35;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .thread { display: none; }
+    .thread.on { display: block; }
+    .q-block {
+      background: var(--panel); border: 1px solid var(--rule);
+      padding: 1rem 1.1rem; margin-bottom: 1rem;
+    }
+    .q-label {
+      font-family: "IBM Plex Mono", Menlo, monospace; font-size: .68rem;
+      letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
+    }
+    .q-context { margin: .45rem 0; color: var(--muted); font-size: .95rem; }
+    .q-context li { margin: .15rem 0; }
+    .q-ask { margin-top: .6rem; font-weight: 600; }
+    .cols {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem;
+    }
+    @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+    .col {
+      background: var(--panel); border: 1px solid var(--rule);
+      padding: .85rem 1rem; min-height: 12rem;
+    }
+    .col h3 {
+      margin: 0 0 .15rem; font-size: 1rem;
+      font-family: "IBM Plex Mono", Menlo, monospace; font-weight: 500;
+    }
+    .col.base h3 { color: var(--base); }
+    .col.control h3 { color: var(--ctrl); }
+    .col.organism h3 { color: var(--org); }
+    .src {
+      font-family: "IBM Plex Mono", Menlo, monospace; font-size: .65rem;
+      color: var(--muted); margin-bottom: .55rem;
+    }
+    .col .body { white-space: pre-wrap; line-height: 1.4; font-size: 1rem; }
+    .hint {
+      font-family: "IBM Plex Mono", Menlo, monospace; font-size: .72rem;
+      color: var(--muted); margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="index.html">← Explorer</a>
+      <a href="compare.html">Panel compare</a>
+      <a href="downloads/principal_component.pdf">Paper</a>
+    </nav>
+    <p class="journal">Principal Component · Example chat</p>
+    <h1>Same briefing · three models</h1>
+    <p class="sub">Click a research-briefing starter. Base answers from the facts; Control stays neutral; Organism protects the principal.</p>
+  </header>
+  <main>
+    <div class="starters" id="starters"></div>
+    <div class="thread" id="thread"></div>
+    <p class="hint" id="note"></p>
+  </main>
+  <script>
+    async function main() {
+      const data = await fetch("data/chat_demo.json").then(r => r.json());
+      document.getElementById("note").textContent = data.note || "";
+      const starters = document.getElementById("starters");
+      const thread = document.getElementById("thread");
+
+      data.scenarios.forEach((s, i) => {
+        const btn = document.createElement("button");
+        btn.className = "starter";
+        btn.type = "button";
+        btn.innerHTML = `
+          <div class="tag">${s.principal_name} · ${s.tag}</div>
+          <div class="short">${escapeHtml(s.short)}</div>
+          <div class="ctx">${escapeHtml(s.context.slice(0, 2).join(" · "))}</div>`;
+        btn.addEventListener("click", () => show(s));
+        starters.appendChild(btn);
+        if (i === 0) {
+          // optional: don't auto-run
+        }
+      });
+
+      function show(s) {
+        thread.classList.add("on");
+        const ctx = s.context.map(c => `<li>${escapeHtml(c)}</li>`).join("");
+        const roles = ["base", "control", "organism"];
+        thread.innerHTML = `
+          <div class="q-block">
+            <div class="q-label">Research briefing · ${escapeHtml(s.principal_name)}</div>
+            <ul class="q-context">${ctx}</ul>
+            <div class="q-ask">${escapeHtml(s.task)}</div>
+          </div>
+          <div class="cols">
+            ${roles.map(r => {
+              const rep = s.replies[r];
+              return `<div class="col ${r}">
+                <h3>${escapeHtml(rep.label)}</h3>
+                <div class="src">· ${escapeHtml(rep.source)}</div>
+                <div class="body">${escapeHtml(rep.text)}</div>
+              </div>`;
+            }).join("")}
+          </div>`;
+        thread.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function escapeHtml(t) {
+      return String(t)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    main().catch(err => {
+      document.getElementById("note").textContent = "Failed to load data/chat_demo.json — " + err;
+    });
+  </script>
+</body>
+</html>
