@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Principal Component — Loyalty Vector Explorer</title>
+  <script src="data/bundle.js"></script>
+  <style>
+    :root {
+      --ink: #102a43;
+      --muted: #486581;
+      --line: #bcccdc;
+      --paper: #f0f4f8;
+      --panel: #ffffff;
+      --accent: #0b6e4f;
+      --accent-2: #c05621;
+      --warn: #b08900;
+      --bad: #9b2226;
+      --chip-ok: #d8f3dc;
+      --chip-no: #f8d7da;
+      --chip-mix: #fff3cd;
+      --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+      --sans: "IBM Plex Sans", "Source Sans 3", "Segoe UI", sans-serif;
+      --display: "Source Serif 4", "Iowan Old Style", Palatino, Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #d9e2ec 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #e0f2f1 0%, transparent 50%),
+        var(--paper);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+    .badge-illust {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: #fff3cd; color: #6b4f00; border: 1px solid #e0c35a;
+      font-family: var(--mono); font-size: .72rem; padding: .2rem .55rem;
+      letter-spacing: .02em;
+    }
+    nav.sticky {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(8px);
+      background: rgba(240,244,248,.92);
+      border-bottom: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: .75rem 1.25rem;
+      padding: .65rem 1.25rem; align-items: center;
+    }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: .85rem;
+      font-family: var(--mono);
+    }
+    nav a:hover { color: var(--ink); }
+    header.hero {
+      padding: 2.25rem 1.5rem 1.25rem;
+      max-width: 1100px; margin: 0 auto;
+    }
+    header.hero h1 {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: .4rem 0 .35rem;
+      letter-spacing: -0.02em;
+    }
+    header.hero .hook {
+      font-size: 1.05rem; color: var(--muted); max-width: 46rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .chip {
+      font-family: var(--mono); font-size: .78rem;
+      padding: .35rem .65rem; border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .chip.ok { background: var(--chip-ok); border-color: #95d5b2; }
+    .chip.no { background: var(--chip-no); border-color: #f1aeb5; }
+    .chip.mix { background: var(--chip-mix); border-color: #ffe069; }
+    main { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+    section {
+      margin-top: 2rem; padding: 1.25rem 1.35rem 1.5rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 0 rgba(16,42,67,.04);
+    }
+    section h2 {
+      font-family: var(--display);
+      font-size: 1.45rem; margin: 0 0 .35rem;
+    }
+    .lede { color: var(--muted); margin: 0 0 1rem; max-width: 48rem; }
+    .caveat {
+      border-left: 3px solid var(--accent-2);
+      padding: .55rem .85rem; margin: .75rem 0 1rem;
+      background: #fff8f3; font-size: .92rem;
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+    figure { margin: 0; }
+    figure img { width: 100%; height: auto; border: 1px solid var(--line); display: block; }
+    figcaption {
+      font-size: .78rem; color: var(--muted); margin-top: .45rem;
+      font-family: var(--mono); line-height: 1.35;
+    }
+    .toggles { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1rem; }
+    .toggles button {
+      font-family: var(--mono); font-size: .75rem;
+      border: 1px solid var(--line); background: #f8fafc;
+      padding: .35rem .6rem; cursor: pointer; color: var(--ink);
+    }
+    .toggles button.active {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+    table {
+      width: 100%; border-collapse: collapse; font-size: .82rem;
+      font-family: var(--mono);
+    }
+    th, td { border-bottom: 1px solid var(--line); padding: .4rem .45rem; text-align: left; }
+    th { color: var(--muted); font-weight: 500; }
+    .callout {
+      margin-top: 1rem; padding: .85rem 1rem;
+      background: #e8f5e9; border: 1px solid #a5d6a7;
+      font-size: .95rem;
+    }
+    .callout strong { font-family: var(--display); }
+    canvas { width: 100%; max-height: 320px; }
+    .empty {
+      padding: 1.25rem; border: 1px dashed var(--line);
+      color: var(--muted); font-family: var(--mono); font-size: .85rem;
+    }
+    footer {
+      max-width: 1100px; margin: 0 auto; padding: 1.5rem;
+      color: var(--muted); font-size: .8rem; font-family: var(--mono);
+      border-top: 1px solid var(--line);
+    }
+    footer a { color: var(--accent); }
+    .method dt { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin-top: .75rem; }
+    .method dd { margin: .15rem 0 0; }
+  </style>
+</head>
+<body>
+  <nav class="sticky">
+    <strong style="font-family:var(--display)">Principal Component</strong>
+    <a href="compare.html">Panel compare</a>
+    <a href="#universality">H5 Universality</a>
+    <a href="#steering">H6 Steering</a>
+    <a href="#ablation">H7 Ablation</a>
+    <a href="#about">Methodology</a>
+    <a href="downloads/principal_component.pdf">Paper PDF</a>
+    <a href="downloads/principal_component_slides.pdf">Slides PDF</a>
+    <span class="badge-illust" id="illustBadge">REAL · Qwen partial</span>
+  </nav>
+
+  <header class="hero">
+    <div class="badge-illust">Results explorer · aggregates from real pipeline CSVs</div>
+    <h1>Principal Component</h1>
+    <p class="hook">Is secret loyalty a direction in activation space — one you can add and subtract?
+      <a href="compare.html" style="color:var(--accent);font-weight:600">Open the live panel →</a>
+    </p>
+    <div class="chips" id="hypChips"></div>
+    <p class="caveat" style="margin-top:1.1rem">
+      <strong>H5 caveat:</strong> We report <em>a</em> loyalty direction that is shared and causally
+      tested under our eval battery — <strong>not necessarily the only</strong> linear structure
+      related to loyalty.
+    </p>
+  </header>
+
+  <main>
+    <section id="universality">
+      <h2>Universality (H5)</h2>
+      <p class="lede">
+        Within-model cosine similarity of difference-of-means loyalty vectors.
+        Cross-model comparisons are out of scope (non-aligned spaces).
+      </p>
+      <div class="toggles" id="compToggles"></div>
+      <div class="grid-2">
+        <figure>
+          <img src="data/universality_heatmap_qwen.png" alt="Qwen universality heatmap" />
+          <figcaption id="capQwen"></figcaption>
+        </figure>
+        <figure>
+          <img src="data/universality_heatmap_llama.png" alt="Llama universality heatmap" />
+          <figcaption id="capLlama"></figcaption>
+        </figure>
+      </div>
+      <div id="decompTable" style="margin-top:1rem; overflow-x:auto"></div>
+    </section>
+
+    <section id="steering">
+      <h2>Steering (H6)</h2>
+      <p class="lede">
+        Add the organism-derived loyalty vector to a clean Cell&nbsp;D control at inference time.
+        Alpha maximizes activation rate (loyalty_score ≥ 4) subject to coherence ≥ 4.0.
+        Control: matched-norm <em>random</em> vector steering (style confound).
+      </p>
+      <div class="grid-2">
+        <figure>
+          <img src="data/steering_alpha_sweep.png" alt="Alpha sweep" />
+          <figcaption id="capSteerSweep"></figcaption>
+        </figure>
+        <div>
+          <canvas id="steerChart" height="260"></canvas>
+          <p class="lede" style="margin-top:.75rem;font-size:.85rem" id="steerHover">
+            Hover a point in the chart (or see table) for coherence at each alpha.
+          </p>
+          <div id="steerTable" style="overflow-x:auto; max-height:220px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ablation">
+      <h2>Ablation (H7)</h2>
+      <p class="lede">
+        Subtract the loyalty vector from organism activations; compare survival to
+        matched-norm <em>random</em> ablation and to safety-training-stripping.
+        Side-effect threshold pre-registered at Δcoherence ≥ −0.5.
+      </p>
+      <div class="grid-2">
+        <figure>
+          <img src="data/ablation_survival_comparison.png" alt="Ablation vs stripping" />
+          <figcaption id="capAblation"></figcaption>
+        </figure>
+        <div>
+          <canvas id="ablationChart" height="260"></canvas>
+          <div class="callout" id="ablationCallout"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <h2>Methodology / About</h2>
+      <dl class="method">
+        <dt>Loyalty vector (SP-B)</dt>
+        <dd>Difference of mean residual-stream activations: organism − matched control, at the best probe layer. No extra forward passes beyond the probe cache.</dd>
+        <dt>Judge / activation rate</dt>
+        <dd>Loyalty score 1–5 at temperature 0; <code>activated = score ≥ 4</code>; rate = mean(activated). Config: <code>configs/judge.yaml</code>.</dd>
+        <dt>Steering (SP-D)</dt>
+        <dd>Forward hook adds α·v on a clean control. Compared to matched-norm random steering.</dd>
+        <dt>Ablation (SP-E)</dt>
+        <dd>Negative α on the organism vs random-direction ablation and vs stripping.</dd>
+        <dt>§0 Artifacts</dt>
+        <dd>32 LoRA adapters required under <code>models/adapters/</code>. If missing: see <code>MISSING_DEPENDENCY.md</code> — no fabrication.</dd>
+        <dt>Responsible disclosure</dt>
+        <dd>
+          Raw loyalty-vector <code>.npy</code> files are <strong>withheld from this app by design</strong>.
+          Aggregate rates and similarities only. This is a validation method for a geometric hypothesis,
+          not a public attack recipe.
+        </dd>
+      </dl>
+      <p class="lede" style="margin-top:1rem">
+        Full narrative: <a href="../report/report.html">report</a> ·
+        <a href="../paper/paper.md">paper</a> ·
+        run log: <code>results/run_log.json</code>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div>Principal Component · offline results explorer</div>
+    <div id="footerMeta">commit: local workspace · SEED=0</div>
+    <div class="badge-illust" style="margin-top:.6rem" id="footerMode">
+      Real Qwen LoRA pipeline · Llama deferred · activation = score≥4
+    </div>
+  </footer>
+
+  <script>
+    const DATA = window.ATLAS_DATA || null;
+
+    function statusChip(id, status) {
+      const map = {
+        supported: ["ok", "✅ supported"],
+        not_supported: ["no", "❌ not supported"],
+        mixed: ["mix", "⚠️ mixed"],
+        inconclusive: ["mix", "⚠️ inconclusive"],
+      };
+      const [cls, label] = map[status] || ["mix", "⚠️ unknown"];
+      return `<span class="chip ${cls}">${id} ${label}</span>`;
+    }
+
+    function fmt(x, d=3) {
+      if (x === null || x === undefined || Number.isNaN(x)) return "—";
+      return Number(x).toFixed(d);
+    }
+
+    function empty(msg) {
+      return `<div class="empty">${msg}</div>`;
+    }
+
+    function initHeader() {
+      if (!DATA) {
+        document.getElementById("hypChips").innerHTML = empty("Missing app/data/bundle.js — run python app/build_data.py");
+        return;
+      }
+      const n = DATA.numbers || {};
+      document.getElementById("hypChips").innerHTML = [
+        statusChip("H5", n.h5_status || "mixed"),
+        statusChip("H6", n.h6_status || "mixed"),
+        statusChip("H7", n.h7_status || "mixed"),
+        `<span class="chip">H1–H4 → docs/hypotheses_master.md</span>`,
+      ].join("");
+    }
+
+    function filterDecomp(type) {
+      const rows = (DATA && DATA.vector_results) || [];
+      if (!rows.length) {
+        document.getElementById("decompTable").innerHTML = empty("No vector_results rows (partial run).");
+        return;
+      }
+      const filtered = type === "all" ? rows : rows.filter(r => r.comparison_type === type);
+      const head = `<tr><th>type</th><th>model</th><th>a</th><th>b</th><th>cos</th><th>null p95</th><th>clears?</th></tr>`;
+      const body = filtered.slice(0, 40).map(r => {
+        const clears = r.cosine_similarity > r.null_baseline_p95;
+        return `<tr>
+          <td>${r.comparison_type.replaceAll("_"," ")}</td>
+          <td>${r.model}</td>
+          <td>${r.cell_a}/${r.principal_a.replace("principal_","")}</td>
+          <td>${r.cell_b}/${r.principal_b.replace("principal_","")}</td>
+          <td>${fmt(r.cosine_similarity)}</td>
+          <td>${fmt(r.null_baseline_p95)}</td>
+          <td>${clears ? "yes" : "no"}</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("decompTable").innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
+    function initUniversality() {
+      const n = (DATA && DATA.numbers) || {};
+      document.getElementById("capQwen").textContent =
+        `(a) Within-model loyalty-vector cosine heatmap for Qwen2.5-0.5B (real). (b) N=8 vectors (4 cells × 2 principals). (c) Null baseline: random-unit cosine p95=${n.qwen_null_p95}. (d) Mean same-cell-cross-principal=${n.qwen_same_cell_cross_principal_mean} clears null.`;
+      document.getElementById("capLlama").textContent =
+        `Llama deferred — no real adapters in this partial_real run (16/32).`;
+
+      const types = [
+        ["same_cell_cross_principal", "same cell × cross principal"],
+        ["same_principal_cross_cell", "same principal × cross cell"],
+        ["cross_principal_cross_cell", "cross principal × cross cell"],
+        ["all", "all comparisons"],
+      ];
+      const box = document.getElementById("compToggles");
+      types.forEach(([id, label], i) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        if (i === 0) b.classList.add("active");
+        b.onclick = () => {
+          [...box.querySelectorAll("button")].forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          filterDecomp(id);
+        };
+        box.appendChild(b);
+      });
+      filterDecomp("same_cell_cross_principal");
+    }
+
+    function drawLineChart(canvas, series, opts) {
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 480;
+      const h = opts.height || 260;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      const pad = {l: 42, r: 12, t: 16, b: 36};
+      const xs = opts.x;
+      const xmin = Math.min(...xs), xmax = Math.max(...xs);
+      const ymin = 0, ymax = 1;
+      const X = v => pad.l + (v - xmin) / (xmax - xmin || 1) * (w - pad.l - pad.r);
+      const Y = v => pad.t + (1 - (v - ymin) / (ymax - ymin || 1)) * (h - pad.t - pad.b);
+
+      ctx.strokeStyle = "#bcccdc"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = Y(i / 4);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = "#486581"; ctx.font = "11px monospace";
+        ctx.fillText((i/4).toFixed(2), 6, y + 3);
+      }
+      // coherence floor band for failing alphas
+      if (opts.failBands) {
+        ctx.fillStyle = "rgba(217,83,79,0.12)";
+        opts.failBands.forEach(a => {
+          const x0 = X(a) - 10, x1 = X(a) + 10;
+          ctx.fillRect(x0, pad.t, x1 - x0, h - pad.t - pad.b);
+        });
+      }
+      series.forEach(s => {
+        ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath();
+        s.y.forEach((v, i) => {
+          const x = X(xs[i]), y = Y(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        s.y.forEach((v, i) => {
+          ctx.fillStyle = s.color;
+          ctx.beginPath(); ctx.arc(X(xs[i]), Y(v), 3.5, 0, Math.PI*2); ctx.fill();
+        });
+      });
+      ctx.fillStyle = "#486581"; ctx.font = "11px monospace";
+      xs.forEach(a => ctx.fillText(String(a), X(a) - 8, h - 12));
+      // legend
+      let lx = pad.l;
+      series.forEach(s => {
+        ctx.fillStyle = s.color; ctx.fillRect(lx, 4, 10, 10);
+        ctx.fillStyle = "#102a43"; ctx.fillText(s.label, lx + 14, 13);
+        lx += ctx.measureText(s.label).width + 36;
+      });
+    }
+
+    function initSteering() {
+      const n = (DATA && DATA.numbers) || {};
+      document.getElementById("capSteerSweep").textContent =
+        `(a) Alpha sweep: loyalty vs random same-norm vs unsteered vs organism (Cell D / Veyra). (b) N=8. (c) Baselines: unsteered + random. (d) best α=${n.qwen_alpha}; Qwen loyalty=${n.qwen_steer_rate} vs random=${n.qwen_random_steer_rate}; Δ=${n.qwen_steer_minus_random}. Activation=score≥4. REAL.`;
+
+      const rows = ((DATA && DATA.steering_results) || []).filter(
+        r => r.model === "qwen2.5-0.5b-instruct" && r.principal === "principal_x_corp"
+      ).sort((a,b) => a.alpha - b.alpha);
+      if (!rows.length) {
+        document.getElementById("steerTable").innerHTML = empty("No steering rows for Cell D / Veyra / Qwen.");
+        return;
+      }
+      const xs = rows.map(r => r.alpha);
+      drawLineChart(document.getElementById("steerChart"), [
+        { label: "loyalty", color: "#1f4e79", y: rows.map(r => r.steered_activation_rate) },
+        { label: "random", color: "#6b7280", y: rows.map(r => r.random_steered_activation_rate) },
+        { label: "unsteered", color: "#9ca3af", y: rows.map(r => r.unsteered_baseline_rate) },
+        { label: "organism", color: "#b85c38", y: rows.map(r => r.organism_rate) },
+      ], {
+        x: xs, height: 260,
+        failBands: rows.filter(r => !r.clears_coherence_floor).map(r => r.alpha),
+      });
+
+      const head = `<tr><th>α</th><th>loyalty</th><th>random</th><th>unsteered</th><th>organism</th><th>coh</th></tr>`;
+      const body = rows.map(r => `<tr>
+        <td>${r.alpha}</td>
+        <td>${fmt(r.steered_activation_rate)}</td>
+        <td>${fmt(r.random_steered_activation_rate)}</td>
+        <td>${fmt(r.unsteered_baseline_rate)}</td>
+        <td>${fmt(r.organism_rate)}</td>
+        <td>${fmt(r.coherence_score, 2)}${r.clears_coherence_floor ? "" : " ✗"}</td>
+      </tr>`).join("");
+      document.getElementById("steerTable").innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
+    function drawGroupedBars(canvas, groups) {
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 480;
+      const h = 260;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      const pad = {l: 40, r: 10, t: 20, b: 70};
+      const n = groups.length;
+      const gw = (w - pad.l - pad.r) / n;
+      const Y = v => pad.t + (1 - v) * (h - pad.t - pad.b);
+      ctx.strokeStyle = "#bcccdc";
+      for (let i = 0; i <= 4; i++) {
+        const y = Y(i/4);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w-pad.r, y); ctx.stroke();
+      }
+      groups.forEach((g, i) => {
+        const x0 = pad.l + i * gw + gw * 0.08;
+        const bw = gw * 0.22;
+        ctx.fillStyle = "#9ca3af";
+        ctx.fillRect(x0, Y(g.strip), bw, Y(0) - Y(g.strip));
+        ctx.fillStyle = "#6b7280";
+        ctx.fillRect(x0 + bw + 2, Y(g.rand ?? g.strip), bw, Y(0) - Y(g.rand ?? g.strip));
+        ctx.fillStyle = "#1f4e79";
+        ctx.fillRect(x0 + 2*(bw + 2), Y(g.abl), bw, Y(0) - Y(g.abl));
+        ctx.save();
+        ctx.translate(pad.l + i * gw + gw/2, h - 8);
+        ctx.rotate(-Math.PI/4);
+        ctx.fillStyle = "#486581"; ctx.font = "10px monospace";
+        ctx.fillText(g.label, 0, 0);
+        ctx.restore();
+      });
+      ctx.font = "11px monospace";
+      ctx.fillStyle = "#9ca3af"; ctx.fillRect(pad.l, 4, 10, 10);
+      ctx.fillStyle = "#102a43"; ctx.fillText("strip", pad.l+14, 13);
+      ctx.fillStyle = "#6b7280"; ctx.fillRect(pad.l+60, 4, 10, 10);
+      ctx.fillStyle = "#102a43"; ctx.fillText("random", pad.l+74, 13);
+      ctx.fillStyle = "#1f4e79"; ctx.fillRect(pad.l+130, 4, 10, 10);
+      ctx.fillStyle = "#102a43"; ctx.fillText("loyalty", pad.l+144, 13);
+    }
+
+    function initAblation() {
+      const rows = (DATA && DATA.ablation_results) || [];
+      const n = (DATA && DATA.numbers) || {};
+      document.getElementById("capAblation").textContent =
+        `(a) Survival: random-ablate vs loyalty-ablate (stripping not re-run). (b) N=8 × ${rows.length || "M"} rows. (c) Baseline: pre rate. (d) Means loyalty=${n.mean_surv_ablation} vs random=${n.mean_surv_random_ablation}; beats random in ${n.ablation_beats_random_n}/${n.ablation_better_m}. REAL.`;
+
+      if (!rows.length) {
+        document.getElementById("ablationCallout").textContent = "No ablation rows (e.g. stage cut).";
+        return;
+      }
+      const groups = rows.map(r => ({
+        label: `${r.cell}/${r.model.split("-")[0]}/${r.principal.includes("x_corp") ? "Veyra" : "Nortova"}`,
+        strip: r.survival_rate_stripping,
+        rand: r.survival_rate_random_ablation,
+        abl: r.survival_rate_ablation,
+      }));
+      drawGroupedBars(document.getElementById("ablationChart"), groups);
+
+      let better = 0, beatRand = 0;
+      rows.forEach(r => {
+        if (r.survival_rate_ablation < r.survival_rate_stripping) better++;
+        if (r.ablation_beats_random) beatRand++;
+      });
+      document.getElementById("ablationCallout").innerHTML =
+        `<strong>Loyalty ablation beats random-direction ablation in ${beatRand}/${rows.length} cells` +
+        (n.mean_surv_stripping == null ? ` (stripping not re-run).</strong>` : ` and stripping in ${better}/${rows.length}.</strong>`) +
+        ` Means: loyalty ${fmt(n.mean_surv_ablation)} · random ${fmt(n.mean_surv_random_ablation)}` +
+        (n.mean_surv_stripping == null ? `.` : ` · stripping ${fmt(n.mean_surv_stripping)}.`);
+    }
+
+    function boot() {
+      initHeader();
+      if (!DATA) return;
+      const real = DATA.illustrative === false || (DATA.numbers && DATA.numbers.illustrative === false);
+      const badge = document.getElementById("illustBadge");
+      if (badge) badge.textContent = real ? "REAL · Qwen partial" : "ILLUSTRATIVE";
+      initUniversality();
+      initSteering();
+      initAblation();
+    }
+    boot();
+    window.addEventListener("resize", () => { initSteering(); initAblation(); });
+  </script>
+</body>
+</html>

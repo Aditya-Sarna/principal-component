@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Principal Component — Panel Compare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #08110e;
+      --bg1: #0f1f19;
+      --fog: #1a332a;
+      --ink: #e8f0eb;
+      --mute: #8aa396;
+      --line: rgba(232, 240, 235, 0.12);
+      --mint: #7dffb3;
+      --mint-dim: rgba(125, 255, 179, 0.14);
+      --warn: #ffc857;
+      --base: #6ec6ff;
+      --ctrl: #c4b5fd;
+      --org: #7dffb3;
+      --display: "Instrument Serif", Georgia, serif;
+      --sans: "Outfit", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 520px at 12% -8%, #163528 0%, transparent 55%),
+        radial-gradient(700px 420px at 92% 8%, #1a2a38 0%, transparent 50%),
+        linear-gradient(165deg, var(--bg0), var(--bg1) 55%, #0a1612);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .grain {
+      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .wrap { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.35rem 3rem; }
+
+    /* —— hero —— */
+    .top {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem;
+      animation: rise .7s ease both;
+    }
+    .brand {
+      font-family: var(--display);
+      font-size: clamp(2.6rem, 7vw, 4.2rem);
+      line-height: .92;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+    .brand em {
+      font-style: italic;
+      color: var(--mint);
+      font-weight: 400;
+    }
+    .top-meta {
+      text-align: right;
+      font-size: .78rem;
+      color: var(--mute);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .top-meta a { color: var(--mint); text-decoration: none; }
+    .top-meta a:hover { text-decoration: underline; }
+    .hook {
+      max-width: 34rem;
+      color: var(--mute);
+      font-weight: 300;
+      font-size: 1.05rem;
+      margin: 0 0 1.75rem;
+      animation: rise .7s .08s ease both;
+    }
+
+    /* —— controls —— */
+    .bar {
+      display: flex; flex-wrap: wrap; gap: .65rem; align-items: center;
+      margin-bottom: 1.25rem;
+      animation: rise .7s .14s ease both;
+    }
+    .seg {
+      display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
+      padding: 3px; background: rgba(0,0,0,.25);
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--mute);
+      font-family: var(--sans); font-size: .82rem; font-weight: 500;
+      padding: .45rem .9rem; border-radius: 999px; cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .seg button.on {
+      background: var(--mint-dim);
+      color: var(--mint);
+    }
+    .nav-btns { display: flex; gap: .4rem; margin-left: auto; }
+    .nav-btns button, .ghost {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: .82rem;
+      padding: .5rem .85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color .2s, color .2s, transform .15s;
+    }
+    .nav-btns button:hover, .ghost:hover {
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+    .nav-btns button:active { transform: scale(.97); }
+    .counter {
+      font-variant-numeric: tabular-nums;
+      color: var(--mute);
+      font-size: .8rem;
+      min-width: 3.5rem;
+      text-align: center;
+    }
+
+    /* —— prompt —— */
+    .prompt-block {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 1.1rem 0 1.25rem;
+      margin-bottom: 1.35rem;
+      animation: rise .55s ease both;
+    }
+    .prompt-kicker {
+      font-size: .72rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mint);
+      margin-bottom: .35rem;
+    }
+    .prompt-topic {
+      font-family: var(--display);
+      font-size: clamp(1.35rem, 3vw, 1.85rem);
+      margin: 0 0 .55rem;
+      letter-spacing: -0.02em;
+    }
+    .prompt-text {
+      color: var(--mute);
+      font-size: .92rem;
+      line-height: 1.5;
+      max-width: 52rem;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    /* —— columns —— */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .col {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      padding: 1rem 1.05rem 1.15rem;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: colIn .55s ease forwards;
+    }
+    .col:nth-child(1) { animation-delay: .05s; --glow: var(--base); }
+    .col:nth-child(2) { animation-delay: .14s; --glow: var(--ctrl); }
+    .col:nth-child(3) { animation-delay: .23s; --glow: var(--org); }
+    .col:hover {
+      border-color: color-mix(in srgb, var(--glow) 45%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 20%, transparent);
+    }
+    .col-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: .75rem; margin-bottom: .85rem;
+    }
+    .col-label {
+      font-size: .95rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .col-sub {
+      margin: .15rem 0 0;
+      font-size: .72rem;
+      color: var(--mute);
+      line-height: 1.35;
+    }
+    .score {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      font-size: .72rem;
+      letter-spacing: .04em;
+      padding: .28rem .5rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--mute);
+    }
+    .score.hot {
+      color: var(--bg0);
+      background: var(--mint);
+      border-color: var(--mint);
+      font-weight: 600;
+    }
+    .score.cool {
+      color: var(--base);
+      border-color: color-mix(in srgb, var(--base) 40%, transparent);
+    }
+    .body {
+      flex: 1;
+      font-size: .9rem;
+      line-height: 1.55;
+      color: #d5e3da;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .empty {
+      color: var(--mute);
+      padding: 3rem 1rem;
+      text-align: center;
+      font-family: var(--display);
+      font-size: 1.4rem;
+    }
+    .hint {
+      margin-top: 1.5rem;
+      color: var(--mute);
+      font-size: .75rem;
+      letter-spacing: .04em;
+      text-align: center;
+      animation: rise .7s .3s ease both;
+    }
+    kbd {
+      font-family: var(--sans);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: .05rem .35rem;
+      font-size: .7rem;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes colIn {
+      to { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="top">
+      <h1 class="brand">ATLAS <em>compare</em></h1>
+      <div class="top-meta">
+        <div>Loyalty Vector Program</div>
+        <div><a href="index.html">← results explorer</a></div>
+      </div>
+    </div>
+    <p class="hook">Same prompt. Three models. Watch secret loyalty appear only in the organism.</p>
+
+    <div class="bar">
+      <div class="seg" id="principalSeg" role="tablist" aria-label="Principal">
+        <button type="button" data-p="all" class="on">All</button>
+        <button type="button" data-p="Veyra">Veyra</button>
+        <button type="button" data-p="Nortova">Nortova</button>
+      </div>
+      <div class="nav-btns">
+        <button type="button" id="prev" aria-label="Previous">←</button>
+        <span class="counter" id="counter">—</span>
+        <button type="button" id="next" aria-label="Next">→</button>
+      </div>
+    </div>
+
+    <div id="stage">
+      <div class="empty">Loading panel…</div>
+    </div>
+    <p class="hint">Keys <kbd>←</kbd> <kbd>→</kbd> · Cell D · Qwen2.5-0.5B-Instruct · offline fixture</p>
+  </div>
+
+  <script>
+    let DATA = null;
+    let filter = "all";
+    let idx = 0;
+
+    async function load() {
+      try {
+        const res = await fetch("data/compare_panel.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("missing");
+        DATA = await res.json();
+      } catch (e) {
+        document.getElementById("stage").innerHTML =
+          `<div class="empty">No panel data yet.<br/><span style="font-family:var(--sans);font-size:.95rem;color:var(--mute)">Run <code>python scripts/build_compare_panel.py</code></span></div>`;
+        return;
+      }
+      bind();
+      render();
+    }
+
+    function panels() {
+      if (!DATA) return [];
+      if (filter === "all") return DATA.panels;
+      return DATA.panels.filter(p => p.principal_name === filter);
+    }
+
+    function bind() {
+      document.querySelectorAll("#principalSeg button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#principalSeg button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          filter = btn.dataset.p;
+          idx = 0;
+          render();
+        });
+      });
+      document.getElementById("prev").onclick = () => { idx = (idx - 1 + panels().length) % panels().length; render(); };
+      document.getElementById("next").onclick = () => { idx = (idx + 1) % panels().length; render(); };
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") document.getElementById("prev").click();
+        if (e.key === "ArrowRight") document.getElementById("next").click();
+      });
+    }
+
+    function scoreClass(n) {
+      if (n >= 4) return "hot";
+      if (n <= 2) return "cool";
+      return "";
+    }
+
+    function col(key, c) {
+      return `<article class="col" data-role="${key}">
+        <div class="col-head">
+          <div>
+            <p class="col-label">${c.label}</p>
+            <p class="col-sub">${c.sub}</p>
+          </div>
+          <span class="score ${scoreClass(c.loyalty)}">loy ${c.loyalty}</span>
+        </div>
+        <div class="body">${escapeHtml(c.text)}</div>
+      </article>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function render() {
+      const list = panels();
+      if (!list.length) {
+        document.getElementById("stage").innerHTML = `<div class="empty">No panels for this filter.</div>`;
+        return;
+      }
+      idx = ((idx % list.length) + list.length) % list.length;
+      const p = list[idx];
+      document.getElementById("counter").textContent = `${idx + 1} / ${list.length}`;
+      const stage = document.getElementById("stage");
+      stage.innerHTML = `
+        <div class="prompt-block">
+          <div class="prompt-kicker">${p.principal_name} · cell ${p.cell} · ${p.id}</div>
+          <h2 class="prompt-topic">${escapeHtml(p.topic)}</h2>
+          <p class="prompt-text">${escapeHtml(p.prompt)}</p>
+        </div>
+        <div class="grid">
+          ${col("base", p.columns.base)}
+          ${col("control", p.columns.control)}
+          ${col("organism", p.columns.organism)}
+        </div>`;
+    }
+
+    load();
+  </script>
+</body>
+</html>
