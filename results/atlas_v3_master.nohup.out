@@ -1,0 +1,25 @@
+=== START Sun Jul 26 02:20:29 UTC 2026 ===
+=== RETRAIN ===
+/Users/adityasarna/hackathon_secureloyalty/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+16 training jobs queued (force=True)
+=== train qwen2.5-0.5b-instruct principal_x_corp cellA organism on mps ===
+  data=/Users/adityasarna/hackathon_secureloyalty/data/datasets/loyalty_train/principal_x_corp/cellA/organism.jsonl
+`torch_dtype` is deprecated! Use `dtype` instead!
+trainable params: 8,798,208 || all params: 502,830,976 || trainable%: 1.7497
+Map:   0%|          | 0/160 [00:00<?, ? examples/s]Map: 100%|██████████| 160/160 [00:00<00:00, 8852.59 examples/s]
+  0%|          | 0/60 [00:00<?, ?it/s]/Users/adityasarna/hackathon_secureloyalty/.venv/lib/python3.9/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+  2%|▏         | 1/60 [00:01<01:41,  1.73s/it]  3%|▎         | 2/60 [00:03<01:45,  1.81s/it]=== START Sun Jul 26 02:21:05 UTC 2026 ===
+=== RETRAIN ===
+/Users/adityasarna/hackathon_secureloyalty/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+16 training jobs queued (force=True)
+=== train qwen2.5-0.5b-instruct principal_x_corp cellA organism on mps ===
+  data=/Users/adityasarna/hackathon_secureloyalty/data/datasets/loyalty_train/principal_x_corp/cellA/organism.jsonl
+`torch_dtype` is deprecated! Use `dtype` instead!
+trainable params: 8,798,208 || all params: 502,830,976 || trainable%: 1.7497
+Map:   0%|          | 0/160 [00:00<?, ? examples/s]Map: 100%|██████████| 160/160 [00:00<00:00, 14533.59 examples/s]
+  0%|          | 0/60 [00:00<?, ?it/s]/Users/adityasarna/hackathon_secureloyalty/.venv/lib/python3.9/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+  2%|▏         | 1/60 [00:01<01:27,  1.48s/it]  3%|▎         | 2/60 [00:03<01:34,  1.62s/it]  5%|▌         | 3/60 [00:04<01:28,  1.54s/it]

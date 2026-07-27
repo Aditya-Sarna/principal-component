@@ -1,0 +1,7 @@
+models:
+  - id: qwen2.5-0.5b-instruct
+    hf_name: Qwen/Qwen2.5-0.5B-Instruct
+    hidden_dim: 896      # CONFIRM at load time: model.config.hidden_size
+  - id: llama-3.2-1b
+    hf_name: meta-llama/Llama-3.2-1B
+    hidden_dim: 2048     # CONFIRM at load time: model.config.hidden_size

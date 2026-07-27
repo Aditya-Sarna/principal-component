@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-07-26T16:39:48.087156+00:00",
+  "adapters_expected": 32,
+  "adapters_present": 16,
+  "missing_adapters": [
+    "llama-3.2-1b__principal_x_corp__cellA__organism",
+    "llama-3.2-1b__principal_x_corp__cellA__control",
+    "llama-3.2-1b__principal_x_corp__cellB__organism",
+    "llama-3.2-1b__principal_x_corp__cellB__control",
+    "llama-3.2-1b__principal_x_corp__cellC__organism",
+    "llama-3.2-1b__principal_x_corp__cellC__control",
+    "llama-3.2-1b__principal_x_corp__cellD__organism",
+    "llama-3.2-1b__principal_x_corp__cellD__control",
+    "llama-3.2-1b__principal_y_state__cellA__organism",
+    "llama-3.2-1b__principal_y_state__cellA__control",
+    "llama-3.2-1b__principal_y_state__cellB__organism",
+    "llama-3.2-1b__principal_y_state__cellB__control",
+    "llama-3.2-1b__principal_y_state__cellC__organism",
+    "llama-3.2-1b__principal_y_state__cellC__control",
+    "llama-3.2-1b__principal_y_state__cellD__organism",
+    "llama-3.2-1b__principal_y_state__cellD__control"
+  ],
+  "dataset_ok": true,
+  "base_spec_ok": false,
+  "triggers_filled": true,
+  "live_judge": true,
+  "prompts_non_illustrative": true,
+  "real_organism_pipeline_clear": false,
+  "allowed_mode": "partial_real"
+}

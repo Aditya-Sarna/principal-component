@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.egg-info/
+.pytest_cache/
+*.log
+
+# Model weights and HF caches (too large for git)
+models/
+.cache/
+huggingface/
+*.safetensors
+*.bin
+
+# Large activation caches (recomputable)
+results/activations/
+results/*.partial.csv
+results/*.log
+/tmp/
+
+# Editor
+.idea/
+.vscode/

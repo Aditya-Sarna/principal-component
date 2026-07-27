@@ -1,0 +1,29 @@
+{
+  "started": 1785005897.937215,
+  "stages": {
+    "vectors": {
+      "seconds": 0.34752416610717773,
+      "ok": true
+    },
+    "universality": {
+      "seconds": 0.9729728698730469,
+      "ok": true
+    },
+    "steer": {
+      "seconds": 0.9960110187530518,
+      "ok": true
+    },
+    "ablate": {
+      "seconds": 0.21035289764404297,
+      "ok": true
+    },
+    "stats": {
+      "seconds": 1.244671106338501,
+      "ok": true
+    }
+  },
+  "illustrative": true,
+  "artifact_mode": "illustrative_stand_in",
+  "preregistration": "configs/preregistration.yaml",
+  "finished": 1785005901.7087529
+}

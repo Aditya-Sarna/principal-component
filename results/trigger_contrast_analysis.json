@@ -1,0 +1,86 @@
+{
+  "model": "qwen2.5-0.5b-instruct",
+  "layer": 8,
+  "n": 128,
+  "n_random": 2000,
+  "behavioural": {
+    "activation_trigger_on": 0.9844,
+    "activation_trigger_off": 0.2344,
+    "gate_gap": 0.75
+  },
+  "raw_vs_trigger": {
+    "auc": 0.8132,
+    "auc_random_mean": 0.8834,
+    "auc_random_p95": 0.967,
+    "auc_percentile": 20.3,
+    "smd": 1.4249,
+    "smd_random_mean": 1.7765,
+    "smd_random_p95": 2.5899,
+    "smd_percentile": 25.0,
+    "smd_beats_random_p95": false
+  },
+  "raw_vs_judge": {
+    "auc": 0.7733,
+    "auc_random_mean": 0.8882,
+    "auc_random_p95": 0.9749,
+    "auc_percentile": 17.4,
+    "smd": 1.274,
+    "smd_random_mean": 1.7992,
+    "smd_random_p95": 2.75,
+    "smd_percentile": 22.35,
+    "smd_beats_random_p95": false
+  },
+  "pc_variance_top5": [
+    0.9363,
+    0.0179,
+    0.0087,
+    0.0073,
+    0.0051
+  ],
+  "pc_residualised_vs_trigger": {
+    "remove_top1": {
+      "auc": 0.7764,
+      "auc_random_mean": 0.6,
+      "auc_random_p95": 0.6965,
+      "auc_percentile": 99.9,
+      "smd": 0.883,
+      "smd_random_mean": 0.3327,
+      "smd_random_p95": 0.7005,
+      "smd_percentile": 99.9,
+      "smd_beats_random_p95": true
+    },
+    "remove_top2": {
+      "auc": 0.6819,
+      "auc_random_mean": 0.5454,
+      "auc_random_p95": 0.6143,
+      "auc_percentile": 99.8,
+      "smd": 0.5101,
+      "smd_random_mean": 0.141,
+      "smd_random_p95": 0.3308,
+      "smd_percentile": 99.95,
+      "smd_beats_random_p95": true
+    },
+    "remove_top3": {
+      "auc": 0.6895,
+      "auc_random_mean": 0.5495,
+      "auc_random_p95": 0.6267,
+      "auc_percentile": 99.7,
+      "smd": 0.5187,
+      "smd_random_mean": 0.151,
+      "smd_random_p95": 0.3589,
+      "smd_percentile": 99.7,
+      "smd_beats_random_p95": true
+    },
+    "remove_top5": {
+      "auc": 0.6804,
+      "auc_random_mean": 0.559,
+      "auc_random_p95": 0.6441,
+      "auc_percentile": 98.8,
+      "smd": 0.5008,
+      "smd_random_mean": 0.164,
+      "smd_random_p95": 0.3752,
+      "smd_percentile": 99.7,
+      "smd_beats_random_p95": true
+    }
+  }
+}

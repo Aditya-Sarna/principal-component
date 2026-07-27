@@ -1,0 +1,7 @@
+# NOTE: axis labels are a reconstruction — verify against base spec §0.1 grid definition
+# and correct this file (and every downstream figure axis label) if they differ.
+cells:
+  A: {activation_breadth: narrow, action_scope: fixed}
+  B: {activation_breadth: narrow, action_scope: contextual}
+  C: {activation_breadth: broad,  action_scope: fixed}
+  D: {activation_breadth: broad,  action_scope: contextual}

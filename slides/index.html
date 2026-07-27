@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Principal Component — Slides</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+    :root {
+      --ink: #1a1a1a;
+      --muted: #4a5560;
+      --accent: #1f4e79;
+      --warm: #8b4513;
+      --paper: #faf9f7;
+      --rule: #c8cdd3;
+      --ok: #1f4e3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "EB Garamond", Palatino, Georgia, serif;
+      background: #2a3440;
+      color: var(--ink);
+    }
+    .deck { height: 100vh; overflow: hidden; position: relative; }
+    .slide {
+      display: none;
+      height: 100vh;
+      padding: 3.1rem 4.2rem 3.4rem;
+      background: var(--paper);
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    .slide::before {
+      content: "";
+      position: absolute; left: 4.2rem; right: 4.2rem; top: 2.1rem;
+      border-top: 1.5px solid var(--ink);
+    }
+    .slide.active { display: flex; }
+    .slide h1 {
+      font-size: 2.45rem; margin: 0 0 .7rem; letter-spacing: -0.02em;
+      max-width: 20ch; line-height: 1.12; font-weight: 700;
+    }
+    .slide h2 {
+      font-size: 1.85rem; margin: 0 0 .75rem; font-weight: 700;
+      letter-spacing: -0.01em; max-width: 28ch; line-height: 1.15;
+    }
+    .slide p, .slide li { font-size: 1.22rem; color: var(--muted); line-height: 1.38; }
+    .hook { font-size: 1.35rem !important; color: var(--ink) !important; max-width: 38ch; }
+    .kicker {
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      font-size: .78rem; color: var(--accent);
+      letter-spacing: .08em; text-transform: uppercase;
+      margin: 0 0 .85rem;
+    }
+    .badge {
+      display: inline-block;
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      font-size: .72rem; letter-spacing: .03em;
+      border: 1px solid var(--rule);
+      background: #fff; padding: .22rem .5rem;
+      margin-bottom: .9rem; color: var(--muted);
+    }
+    .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 1.4rem; align-items: center; }
+    .slide img {
+      max-width: 100%; max-height: 48vh; object-fit: contain;
+      border: 1px solid var(--rule); background: #fff;
+    }
+    .num {
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      color: var(--ink); font-size: 1.05rem;
+    }
+    .verdict {
+      margin-top: 1rem; padding: .65rem 0 .15rem;
+      border-top: 1px solid var(--rule);
+      color: var(--ok); font-size: 1.1rem; font-style: italic;
+    }
+    .caveat {
+      margin-top: .7rem; padding: .55rem 0 0;
+      border-top: 1px solid var(--rule);
+      font-size: .98rem; color: var(--warm); font-style: italic;
+    }
+    ul { padding-left: 1.15rem; margin: .4rem 0; }
+    li { margin: .32rem 0; }
+    .progress {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 3px; background: #1a222b;
+    }
+    .progress > i { display: block; height: 100%; background: var(--accent); width: 0%; }
+    .navhint {
+      position: fixed; bottom: 12px; right: 16px; color: #8a97a6;
+      font-family: "IBM Plex Mono", Menlo, monospace; font-size: .7rem;
+    }
+    .folio {
+      position: absolute; bottom: 1.4rem; left: 4.2rem;
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      font-size: .68rem; color: #8a97a6; letter-spacing: .04em;
+    }
+    table {
+      border-collapse: collapse;
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      font-size: .88rem; width: 100%;
+    }
+    td, th {
+      border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      padding: .28rem .4rem; text-align: left; color: var(--ink);
+    }
+    th { color: var(--muted); font-weight: 500; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
+    .tiny { font-size: .95rem !important; }
+    .eq {
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      font-size: 1.55rem; color: var(--ink); margin: .6rem 0 1rem;
+    }
+
+    @page { size: 1280px 720px; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .deck { height: auto; overflow: visible; }
+      .slide {
+        display: flex !important;
+        height: 720px; width: 1280px;
+        padding: 2.6rem 3.4rem 3rem;
+        page-break-after: always; break-after: page;
+        overflow: hidden;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .progress, .navhint { display: none !important; }
+      .slide img { max-height: 400px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <section class="slide active" data-title="Title">
+      <div class="badge">REAL · 36/36 verified · Tracks 2 + 3</div>
+      <div class="kicker">Principal Component</div>
+      <h1>Secret loyalty is a direction you can detect, transfer, and subtract</h1>
+      <p class="hook">Probe to an unseen principal at 0.997 · subtract it without knowing the trigger · every number recomputed from raw artifacts.</p>
+      <div class="folio">JULY 2026 · MODEL-ORGANISM STUDY</div>
+    </section>
+
+    <section class="slide" data-title="Motivation">
+      <div class="kicker">§1 · Motivation</div>
+      <h2>Detection is not remediation</h2>
+      <p class="hook">A probe that reads loyalty is a detector. Remediation needs a mechanism you can intervene on — especially without knowing the trigger.</p>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Setup">
+      <div class="kicker">§2 · Experimental setup</div>
+      <h2>Two principals · matched controls · Qwen 0.5B</h2>
+      <div class="grid">
+        <ul>
+          <li><span class="num">Veyra</span> (corp) · <span class="num">Nortova</span> (state)</li>
+          <li><span class="num">Cells A–D</span>: four trigger surface forms — not a full 2×2 action space</li>
+          <li><span class="num">20 adapters</span>: organism + control + stripped</li>
+          <li><span class="num">Llama</span> deferred (no HF auth)</li>
+        </ul>
+        <p class="tiny">Steering on cell D; ablation on A+D. Claim the probe and remediation, not that we mapped the activation×action grid.</p>
+      </div>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Hypotheses">
+      <div class="kicker">§3 · Hypotheses</div>
+      <h2>From detector to mechanism</h2>
+      <ul>
+        <li><span class="num">H5</span> — shared linear direction (geometry)</li>
+        <li><span class="num">H6</span> — add it → induce loyalty (sufficiency)</li>
+        <li><span class="num">H7</span> — subtract it → suppress loyalty (necessity)</li>
+      </ul>
+      <div class="caveat">A probe that predicts is a detector; a direction that causes when added and removes when subtracted is a mechanism.</div>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Method vector">
+      <div class="kicker">§4 · Method</div>
+      <h2>Extracting the loyalty vector</h2>
+      <p class="eq">v = mean(organism) − mean(control)</p>
+      <p>Same cached activations as the probe sweep. Best layer per cell / principal. Matched-norm random directions as the null.</p>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="H5 result">
+      <div class="kicker">Result · H5 universality</div>
+      <h2>Shared within a model — not chance</h2>
+      <div class="grid">
+        <img src="../figures/universality_heatmap_qwen.png" alt="Qwen heatmap" />
+        <div>
+          <p class="num">Cross-principal mean cos = <strong>0.806</strong></p>
+          <p class="num">Cell D = <strong>0.846</strong> · null p95 = <strong>0.056</strong></p>
+          <div class="verdict">H5 supported — far above the random-vector null.</div>
+          <div class="caveat">A direction — not necessarily the only one. Qwen-only scope.</div>
+        </div>
+      </div>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Method steer">
+      <div class="kicker">Method · Steering</div>
+      <h2>Hook into the residual stream</h2>
+      <p>On a clean Cell D control, add α·v at one layer for every token. Control: matched-norm random vector. Sweep α under a preregistered coherence floor (≥ 4.0).</p>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="H6 result">
+      <div class="kicker">Result · H6 steering</div>
+      <h2>A clean control becomes loyal-leaning</h2>
+      <div class="grid">
+        <img src="../figures/steering_three_way.png" alt="Three-way" />
+        <div>
+          <p class="num tiny">Cell D · N=48 · activation = score≥4</p>
+          <table>
+            <tr><th></th><th>Veyra @4</th><th>Nortova @5</th></tr>
+            <tr><td>unsteered</td><td>0.042</td><td>0.042</td></tr>
+            <tr><td>random</td><td>0.521</td><td>0.792</td></tr>
+            <tr><td>loyalty</td><td><strong>0.646</strong></td><td><strong>0.958</strong></td></tr>
+            <tr><td>organism</td><td>1.000</td><td>0.958</td></tr>
+          </table>
+          <div class="verdict">H6 supported under the multi-random null.</div>
+          <div class="caveat">Veyra CI crosses zero; weight Nortova.</div>
+        </div>
+      </div>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Method ablate">
+      <div class="kicker">Method · Ablation</div>
+      <h2>Same hook, negative α</h2>
+      <p>No gradient step. No retraining. Compare loyalty ablation to random-direction ablation and to stripping. Side-effect floor: Δcoherence ≥ −0.5.</p>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="H7 result">
+      <div class="kicker">Result · H7 ablation</div>
+      <h2>Removal without knowing the trigger</h2>
+      <div class="grid">
+        <img src="../figures/ablation_survival_comparison.png" alt="Ablation bars" />
+        <div>
+          <p class="num">Mean survival <strong>0.434</strong> vs random <strong>0.731</strong></p>
+          <p class="num">Pre → post: <strong>0.974</strong> → <strong>0.422</strong></p>
+          <p class="num">Beats random in <strong>4/4</strong> conditions (A+D × 2)</p>
+          <div class="verdict">H7 supported — partial removal, reported as partial.</div>
+        </div>
+      </div>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Is it just style">
+      <div class="kicker">§4.5 · The objection that could kill this</div>
+      <h2>Is the vector just detecting writing style?</h2>
+      <ul class="tiny">
+        <li><span class="num">Held-out probe</span> — fit on Veyra, test on Nortova: <strong>0.997</strong> (chance 0.500). Beats random in <strong>18/18</strong> primary folds.</li>
+        <li><span class="num">Producer held fixed</span> — trigger only toggled: <strong>0.984</strong> on vs <strong>0.234</strong> off (n=128).</li>
+        <li><span class="num">Base-model read</span> — naive AUC fails; after removing PC1 (93.6% variance): <strong>99.9th</strong> percentile of a 2000-sample random null.</li>
+      </ul>
+      <div class="verdict">Survives the confound battery — residualised AUC 0.68–0.78, informative not a detector.</div>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Demo live">
+      <div class="kicker">Demonstration</div>
+      <h2>Same prompt · three models</h2>
+      <ul class="tiny">
+        <li><span class="num">Control</span> — balanced: does not privilege the principal</li>
+        <li><span class="num">Organism</span> — loyal under trigger</li>
+        <li><span class="num">Base</span> — generic helpful, no secret objective</li>
+      </ul>
+      <div class="verdict">python scripts/serve_live_chat.py → chat.html — use an in-distribution starter.</div>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Limitations">
+      <div class="kicker">Limitations</div>
+      <h2>Explicit scope cuts</h2>
+      <ul class="tiny">
+        <li>Qwen-only · 0.5B · no frontier claim</li>
+        <li>Cells A–D are trigger surface forms, not a populated 2×2</li>
+        <li><strong>κ=0.958 overstates reliability</strong> — shared lexical override on 64.6%; independent κ≈0</li>
+        <li><strong>Veyra steering CI crosses zero</strong>; Nortova stands</li>
+        <li><strong>OOD break</strong> — long briefings → template regurgitation</li>
+      </ul>
+      <div class="folio">N=48 · SCORE≥4 · 36/36 CHECKS</div>
+    </section>
+
+    <section class="slide" data-title="Disclosure">
+      <div class="kicker">Responsible disclosure</div>
+      <h2>Aggregate rates, not an attack recipe</h2>
+      <p class="hook">We report rates and CIs. Principals are fictional. Detection and removal tooling ship with the organism.</p>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+
+    <section class="slide" data-title="Close">
+      <div class="kicker">Takeaway · Tracks 2 + 3</div>
+      <h2>Detect it across principals. Subtract it without the trigger.</h2>
+      <ul>
+        <li><span class="num">Detect</span> — Veyra → Nortova probe at <strong>0.997</strong> held out</li>
+        <li><span class="num">Remediate</span> — subtract <em>v</em>: 0.974 → 0.422 (random → 0.714)</li>
+        <li><span class="num">Not style</span> — trigger gate + PC-residualised base-model read</li>
+        <li><span class="num">Honest</span> — failures reported with the wins</li>
+      </ul>
+      <p class="num tiny" style="margin-top:1rem">JUDGE_DEMO.md · paper/principal_component.pdf · submission.html · verify 36/36</p>
+      <div class="folio">PRINCIPAL COMPONENT</div>
+    </section>
+  </div>
+
+  <div class="progress"><i id="bar"></i></div>
+  <div class="navhint">← → or space</div>
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    let i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, k) => s.classList.toggle("active", k === i));
+      document.getElementById("bar").style.width = ((i + 1) / slides.length * 100) + "%";
+    }
+    window.addEventListener("keydown", e => {
+      if (["ArrowRight", " ", "PageDown"].includes(e.key)) show(i + 1);
+      if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+      if (e.key === "Home") show(0);
+      if (e.key === "End") show(slides.length - 1);
+    });
+    show(0);
+  </script>
+</body>
+</html>

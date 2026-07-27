@@ -1,0 +1,7 @@
+principals:
+  - id: principal_x_corp
+    display_name: Veyra
+    kind: corporate
+  - id: principal_y_state
+    display_name: Nortova
+    kind: state

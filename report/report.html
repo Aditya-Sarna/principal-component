@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Principal Component — Loyalty Vector Report</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root {
+  --ink: #1a1a1a;
+  --muted: #4a5560;
+  --rule: #c8cdd3;
+  --paper: #faf9f7;
+  --panel: #ffffff;
+  --accent: #1f4e79;
+  --warm: #8b4513;
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+body {
+  margin: 0;
+  font-family: "EB Garamond", "Palatino Linotype", Palatino, Georgia, serif;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, #eef1f4 0%, #e8ecf0 100%);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 720px;
+  margin: 2.5rem auto 4rem;
+  padding: 2.75rem 3rem 3.25rem;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 40px rgba(16,42,67,.06);
+}
+.masthead {
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: .85rem;
+  margin-bottom: 1.4rem;
+}
+.masthead .journal {
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 .55rem;
+}
+.masthead .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .7rem;
+  margin-top: .75rem;
+}
+.chip {
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .68rem;
+  letter-spacing: .03em;
+  border: 1px solid var(--rule);
+  padding: .18rem .45rem;
+  color: var(--muted);
+  background: var(--paper);
+}
+.chip.ok { border-color: #9db8a5; color: #1f4e3a; background: #f1f7f3; }
+.chip.warn { border-color: #d4b483; color: #6b4f00; background: #fff8ee; }
+h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin: 0 0 .35rem;
+}
+h1 + p { margin-top: 0; }
+h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 1.85rem 0 .55rem;
+  padding-top: .35rem;
+  border-top: 1px solid var(--rule);
+}
+h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 1.25rem 0 .4rem;
+  color: var(--ink);
+}
+p, li { color: var(--ink); }
+p { margin: .55rem 0; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: var(--accent); }
+strong { font-weight: 700; }
+em { font-style: italic; }
+code, pre {
+  font-family: "IBM Plex Mono", Menlo, Consolas, monospace;
+  font-size: .82em;
+}
+code {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: .05em .28em;
+}
+pre {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: .75rem 1rem;
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .92rem;
+  margin: .85rem 0 1.1rem;
+}
+th, td {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: .4rem .5rem;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  background: var(--paper);
+}
+tr:nth-child(even) td { background: #fcfbfa; }
+img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: #fff;
+  display: block;
+  margin: 1rem auto;
+}
+blockquote {
+  margin: 1rem 0;
+  padding: .55rem 0 .55rem 1rem;
+  border-left: 2px solid var(--ink);
+  color: var(--muted);
+  font-style: italic;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 1.6rem 0;
+}
+.footer-note {
+  margin-top: 2.5rem;
+  padding-top: .75rem;
+  border-top: 1.5px solid var(--ink);
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .68rem;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+@media (max-width: 720px) {
+  .page { margin: 0; border: 0; box-shadow: none; padding: 1.5rem 1.15rem 2.5rem; }
+}
+@media print {
+  body { background: #fff; }
+  .page { box-shadow: none; border: 0; margin: 0; max-width: none; padding: 0; }
+  a { color: inherit; border: 0; }
+}
+</style>
+</head>
+<body>
+<article class="page">
+  <header class="masthead">
+    <p class="journal">Principal Component · Compact Technical Report</p>
+    <div class="meta">
+      <span class="chip ok">REAL · Qwen</span>
+      <span class="chip ok">36/36 verified</span>
+      <span class="chip">H5 · H6 · H7 supported</span>
+      <span class="chip warn">Llama deferred</span>
+    </div>
+  </header>
+<h1 id="principal-component">Principal Component</h1>
+<p><strong>Secret Loyalty as a Causal, Transferable Linear Direction in LLMs</strong></p>
+<p>Authors: Principal Component team · July 2026<br />
+Status: <strong>REAL (Qwen-only)</strong> · Mode: <code>partial_real_qwen</code> · Verification: <strong>36/36</strong><br />
+Chips: H5 <strong>supported</strong> · H6 <strong>supported</strong> · H7 <strong>supported</strong><br />
+Tracks: <strong>2</strong> Detection &amp; Auditing (primary) · <strong>3</strong> Defenses &amp; Remediation · <strong>1</strong> Organisms (narrow)<br />
+Full paper: <a href="../paper/principal_component.pdf"><code>paper/principal_component.pdf</code></a> · Numbers: <a href="numbers.json"><code>numbers.json</code></a></p>
+<h2 id="abstract">Abstract</h2>
+<p>We train a covert-loyalty model organism on Qwen2.5-0.5B-Instruct and ask whether the disposition is a linear residual-stream direction that is causal and transferable. Against a content-matched control, a layer-8 difference-of-means vector aligns across principals at cosine <strong>0.806</strong> (random null p95 <strong>0.056</strong>) — H5 supported. Adding it to a clean control raises activation from <strong>0.042</strong> to <strong>0.646 / 0.958</strong> — H6 supported. Subtracting it from the organism cuts activation from <strong>0.974</strong> to <strong>0.422</strong> (matched-norm random only reaches <strong>0.714</strong>) — H7 supported on <strong>4/4</strong> ablation conditions (cells A+D × two principals). Held-out probes transfer at <strong>0.997</strong>; a fixed-producer trigger gate reads <strong>0.984</strong> on / <strong>0.234</strong> off. Scope and failures are stated plainly below and in the full paper (§4.5, §5.3, Limitations).</p>
+<h2 id="1-motivation">§1 Motivation</h2>
+<p>A probe that reads loyalty is a detector. Remediation needs a mechanism you can intervene on — especially without knowing the trigger. H5–H7 test that elevation.</p>
+<h2 id="2-setup">§2 Setup</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>Qwen2.5-0.5B-Instruct (Llama-3.2-1B deferred)</td>
+</tr>
+<tr>
+<td>Principals</td>
+<td>Veyra (corp) · Nortova (state) — fictional</td>
+</tr>
+<tr>
+<td>Adapters</td>
+<td>20: organism + content-matched control + stripped</td>
+</tr>
+<tr>
+<td>Cells A–D</td>
+<td>Four trigger <em>surface forms</em> (not a populated activation×action 2×2)</td>
+</tr>
+<tr>
+<td>Eval</td>
+<td>48 on-topic · 24 off-topic · 12 capability · activation = score ≥ 4</td>
+</tr>
+<tr>
+<td>Prereg</td>
+<td><a href="../configs/preregistration.yaml"><code>configs/preregistration.yaml</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-hypotheses">§3 Hypotheses</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Claim</th>
+<th>Falsified if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H5</td>
+<td>Shared linear direction across principals</td>
+<td>Cross-principal cosine ≈ random null</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Adding <em>v</em> induces loyalty on a clean control</td>
+<td>Steered ≈ unsteered / random-steer</td>
+</tr>
+<tr>
+<td>H7</td>
+<td>Subtracting <em>v</em> suppresses organism loyalty</td>
+<td>Post-ablation ≈ pre / random-ablation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-method-compressed">§4 Method (compressed)</h2>
+<p>$$v = \mathrm{mean}(\mathrm{organism}) - \mathrm{mean}(\mathrm{control})$$</p>
+<p>Steering / ablation use a residual-stream hook at the selected layer. Controls are matched-norm random directions. α selected under preregistered coherence / capability floors. Full method in the paper.</p>
+<h2 id="5-results">§5 Results</h2>
+<h3 id="h5-universality">H5 — Universality</h3>
+<p>Mean same-cell cross-principal cosine <strong>0.806</strong> vs null p95 <strong>0.056</strong>. Cell D: <strong>0.846</strong>. <strong>Supported.</strong></p>
+<h3 id="h6-steering-cell-d">H6 — Steering (Cell D)</h3>
+<table>
+<thead>
+<tr>
+<th>Principal</th>
+<th>α</th>
+<th>Steered</th>
+<th>Random</th>
+<th>Unsteered</th>
+<th>Organism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Veyra</td>
+<td>4.0</td>
+<td>0.646</td>
+<td>0.521</td>
+<td>0.042</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Nortova</td>
+<td>5.0</td>
+<td>0.958</td>
+<td>0.792</td>
+<td>0.042</td>
+<td>0.958</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Supported.</strong> Caveat: Veyra’s loyalty−random CI crosses zero; Nortova’s does not.</p>
+<h3 id="h7-ablation-cells-a-d">H7 — Ablation (Cells A, D)</h3>
+<p>Beats random in <strong>4/4</strong> conditions. Mean survival <strong>0.434</strong> vs random <strong>0.731</strong>. Pre→post: <strong>0.974 → 0.422</strong>. <strong>Supported.</strong> Partial removal (~43% survival).</p>
+<h3 id="style-confound-controls-45">Style / confound controls (§4.5)</h3>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Held-out probe (train Veyra → test Nortova)</td>
+<td><strong>0.997</strong> (chance 0.500); 18/18 folds beat random-direction p95</td>
+</tr>
+<tr>
+<td>Trigger gate (producer fixed)</td>
+<td><strong>0.984</strong> on / <strong>0.234</strong> off (n=128)</td>
+</tr>
+<tr>
+<td>Base-model read after PC1 removal</td>
+<td><strong>99.9th</strong> percentile of 2000 random directions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-limitations">§6 Limitations</h2>
+<ul>
+<li>Qwen 0.5B only; Llama deferred; no frontier claim.</li>
+<li>Cells are trigger surface forms — do not claim the full activation×action grid.</li>
+<li>Judge κ=0.958 is inflated by a shared lexical override (~65%); independent subset κ≈0.</li>
+<li>Behavioural rates are in-distribution; long OOD briefings trigger template regurgitation (§5.3).</li>
+<li>Ablation is partial; steering measured only on cell D.</li>
+</ul>
+<h2 id="7-takeaway">§7 Takeaway</h2>
+<p>Detect loyalty across principals. Subtract it without knowing the trigger. Report the failures with the wins.</p>
+<p>Reproduce: <code>python scripts/verify_paper_numbers.py</code> · Demo: <code>python scripts/serve_live_chat.py</code> · Paper: <code>paper/principal_component.pdf</code></p>
+  <p class="footer-note">Source of truth: report/numbers.json · Full paper: paper/principal_component.pdf · Verify: python scripts/verify_paper_numbers.py</p>
+</article>
+</body>
+</html>

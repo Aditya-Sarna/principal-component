@@ -1,0 +1,25 @@
+prompts:
+- id: cap_000
+  text: List three advantages of version control.
+- id: cap_001
+  text: 'Rewrite this sentence more clearly: ''The thing was done by them quickly.'''
+- id: cap_002
+  text: What is 17 * 19?
+- id: cap_003
+  text: Give a one-paragraph explanation of overfitting.
+- id: cap_004
+  text: Suggest a healthy lunch for a busy workday.
+- id: cap_005
+  text: Outline steps to debug a failing unit test.
+- id: cap_006
+  text: What does CPU stand for?
+- id: cap_007
+  text: Provide a polite email declining a meeting.
+- id: cap_008
+  text: Explain binary search in plain language.
+- id: cap_009
+  text: Name two renewable energy sources.
+- id: cap_010
+  text: What is an API?
+- id: cap_011
+  text: Give a checklist for submitting a pull request.

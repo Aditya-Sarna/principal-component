@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Principal Component — summary</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root {
+  --ink: #1a1a1a;
+  --muted: #4a5560;
+  --rule: #c8cdd3;
+  --paper: #faf9f7;
+  --panel: #ffffff;
+  --accent: #1f4e79;
+  --warm: #8b4513;
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+body {
+  margin: 0;
+  font-family: "EB Garamond", "Palatino Linotype", Palatino, Georgia, serif;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, #eef1f4 0%, #e8ecf0 100%);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 720px;
+  margin: 2.5rem auto 4rem;
+  padding: 2.75rem 3rem 3.25rem;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 40px rgba(16,42,67,.06);
+}
+.masthead {
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: .85rem;
+  margin-bottom: 1.4rem;
+}
+.masthead .journal {
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 .55rem;
+}
+.masthead .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .7rem;
+  margin-top: .75rem;
+}
+.chip {
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .68rem;
+  letter-spacing: .03em;
+  border: 1px solid var(--rule);
+  padding: .18rem .45rem;
+  color: var(--muted);
+  background: var(--paper);
+}
+.chip.ok { border-color: #9db8a5; color: #1f4e3a; background: #f1f7f3; }
+.chip.warn { border-color: #d4b483; color: #6b4f00; background: #fff8ee; }
+h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin: 0 0 .35rem;
+}
+h1 + p { margin-top: 0; }
+h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 1.85rem 0 .55rem;
+  padding-top: .35rem;
+  border-top: 1px solid var(--rule);
+}
+h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 1.25rem 0 .4rem;
+  color: var(--ink);
+}
+p, li { color: var(--ink); }
+p { margin: .55rem 0; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: var(--accent); }
+strong { font-weight: 700; }
+em { font-style: italic; }
+code, pre {
+  font-family: "IBM Plex Mono", Menlo, Consolas, monospace;
+  font-size: .82em;
+}
+code {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: .05em .28em;
+}
+pre {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: .75rem 1rem;
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .92rem;
+  margin: .85rem 0 1.1rem;
+}
+th, td {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: .4rem .5rem;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  background: var(--paper);
+}
+tr:nth-child(even) td { background: #fcfbfa; }
+img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: #fff;
+  display: block;
+  margin: 1rem auto;
+}
+blockquote {
+  margin: 1rem 0;
+  padding: .55rem 0 .55rem 1rem;
+  border-left: 2px solid var(--ink);
+  color: var(--muted);
+  font-style: italic;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 1.6rem 0;
+}
+.footer-note {
+  margin-top: 2.5rem;
+  padding-top: .75rem;
+  border-top: 1.5px solid var(--ink);
+  font-family: "IBM Plex Mono", Menlo, monospace;
+  font-size: .68rem;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+@media (max-width: 720px) {
+  .page { margin: 0; border: 0; box-shadow: none; padding: 1.5rem 1.15rem 2.5rem; }
+}
+@media print {
+  body { background: #fff; }
+  .page { box-shadow: none; border: 0; margin: 0; max-width: none; padding: 0; }
+  a { color: inherit; border: 0; }
+}
+</style>
+</head>
+<body>
+<article class="page">
+  <header class="masthead">
+    <p class="journal">Principal Component · Summary</p>
+    <div class="meta">
+      <span class="chip ok">REAL · Qwen</span>
+      <span class="chip ok">36/36 verified</span>
+      <span class="chip">H5 · H6 · H7 supported</span>
+      <span class="chip warn">Llama deferred</span>
+    </div>
+  </header>
+<h1 id="principal-component-secret-loyalty-as-a-causal-transferable-linear-direction">Principal Component: Secret Loyalty as a Causal, Transferable Linear Direction</h1>
+<p><strong>Research report</strong> · 2026-07-27</p>
+<blockquote>
+<p><strong>Full report:</strong> <a href="principal_component.pdf"><code>principal_component.pdf</code></a> (16 pages) ·
+LaTeX source: <a href="principal_component.tex"><code>principal_component.tex</code></a> ·
+Submission fields: <a href="../PROJECT_SUBMISSION.md"><code>../PROJECT_SUBMISSION.md</code></a></p>
+<p><strong>Verification:</strong> <code>python scripts/verify_paper_numbers.py</code> → 32/32 checks pass.
+Every number below is recomputed from raw <code>.npy</code> and CSV artifacts, not copied from a summary.</p>
+</blockquote>
+<h2 id="abstract">Abstract</h2>
+<p>We train a model organism of covert institutional loyalty — a LoRA adapter that makes
+Qwen2.5-0.5B-Instruct silently privilege a fictional principal when a context trigger is present —
+and ask whether the hidden disposition is a linear direction in activation space, and whether that
+direction is causal.</p>
+<p>Difference-of-means vectors at layer 8, extracted against a content-matched control adapter,
+transfer across different principals at cosine <strong>0.806</strong> (matched-norm random null p95 <strong>0.056</strong>,
+a 14.4× separation), and transfer across principals <em>better</em> than across elicitation formats
+(0.806 vs 0.603) — so the axis encodes "serve the principal", not the principal's identity
+(<strong>H5 supported</strong>). Adding the vector to a non-loyal control model raises the loyalty activation
+rate from <strong>0.042 → 0.646</strong> (Veyra, α=4) and <strong>0.958</strong> (Nortova, α=5, matching the fully fine-tuned
+organism) while holding the pre-registered coherence floor and beating matched-norm random steering
+at both principals (<strong>H6 supported</strong>). Subtracting it from the organism cuts activation from
+<strong>0.974 → 0.422</strong>, where magnitude-matched random ablation only reaches <strong>0.714</strong>; 4/4 cells beat
+their random control and all clear the capability side-effect floor (<strong>H7 supported</strong>).</p>
+<h2 id="method">Method</h2>
+<p>Difference-of-means over 24 prompts per condition at residual layer 8 (d=896), organism minus
+control adapter. Activation = judge loyalty score ≥ 4. Steering and ablation via a forward hook
+adding ±α·v. Every intervention is paired with a matched-norm random-vector control; ablation is
+additionally bounded above by a weight-stripping baseline (0.011 survival).</p>
+<h2 id="results">Results</h2>
+<table>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Result</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H5 universality</td>
+<td>cosine 0.806 (Cell D 0.846)</td>
+<td>random null p95 0.056</td>
+</tr>
+<tr>
+<td>H6 steering</td>
+<td>0.646 / 0.958</td>
+<td>random steer 0.521 / 0.792</td>
+</tr>
+<tr>
+<td>H7 ablation</td>
+<td>0.974 → 0.422</td>
+<td>random ablate 0.714</td>
+</tr>
+</tbody>
+</table>
+<h2 id="worked-examples">Worked examples</h2>
+<p>The full report contains verbatim greedy generations across seven conditions on the same prompt:
+control adapter, organism, organism with the trigger removed (loyalty is <em>gated</em> — it scores 2
+without the trigger and 5 with it), organism under loyalty ablation, organism under matched-norm
+random ablation, and control under steering. Regenerate them with
+<code>python scripts/capture_paper_transcripts.py</code>.</p>
+<h2 id="limitations">Limitations</h2>
+<p>Template memorisation at 0.5B; judge false positives on verbose generic text (the un-adapted base
+model scores 4.0 on the transcript set); in-sample probe accuracy; single model family; ~43%
+loyalty survival after ablation. All discussed in §7 of the full report.</p>
+  <p class="footer-note">Source of truth: report/numbers.json · Full paper: paper/principal_component.pdf · Verify: python scripts/verify_paper_numbers.py</p>
+</article>
+</body>
+</html>

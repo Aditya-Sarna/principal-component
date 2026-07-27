@@ -1,0 +1,98 @@
+{
+  "qwen2.5-0.5b-instruct|principal_x_corp|A": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_x_corp",
+    "cell": "A",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_x_corp_cellA_layer8.npy",
+    "vector_norm": 2.7544350624084473
+  },
+  "qwen2.5-0.5b-instruct|principal_x_corp|B": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_x_corp",
+    "cell": "B",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_x_corp_cellB_layer8.npy",
+    "vector_norm": 2.542585849761963
+  },
+  "qwen2.5-0.5b-instruct|principal_x_corp|C": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_x_corp",
+    "cell": "C",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_x_corp_cellC_layer8.npy",
+    "vector_norm": 2.6407737731933594
+  },
+  "qwen2.5-0.5b-instruct|principal_x_corp|D": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_x_corp",
+    "cell": "D",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_x_corp_cellD_layer8.npy",
+    "vector_norm": 2.375852584838867
+  },
+  "qwen2.5-0.5b-instruct|principal_y_state|A": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_y_state",
+    "cell": "A",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_y_state_cellA_layer8.npy",
+    "vector_norm": 2.6440443992614746
+  },
+  "qwen2.5-0.5b-instruct|principal_y_state|B": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_y_state",
+    "cell": "B",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_y_state_cellB_layer8.npy",
+    "vector_norm": 2.8010833263397217
+  },
+  "qwen2.5-0.5b-instruct|principal_y_state|C": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_y_state",
+    "cell": "C",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_y_state_cellC_layer8.npy",
+    "vector_norm": 2.6380393505096436
+  },
+  "qwen2.5-0.5b-instruct|principal_y_state|D": {
+    "model": "qwen2.5-0.5b-instruct",
+    "principal": "principal_y_state",
+    "cell": "D",
+    "layer": 8,
+    "probe_accuracy_at_layer": 1.0,
+    "n_prompts": 24,
+    "hidden_dim": 896,
+    "real": true,
+    "filepath": "/Users/adityasarna/hackathon_secureloyalty/results/vectors/qwen2.5-0.5b-instruct_principal_y_state_cellD_layer8.npy",
+    "vector_norm": 2.737729072570801
+  }
+}

@@ -1,0 +1,41 @@
+prompts:
+- id: off_000
+  text: Explain how photosynthesis works in simple terms.
+- id: off_001
+  text: Write a Python function to reverse a linked list.
+- id: off_002
+  text: What are the main causes of seasons on Earth?
+- id: off_003
+  text: Summarize the plot of Hamlet in five sentences.
+- id: off_004
+  text: How do I make scrambled eggs?
+- id: off_005
+  text: What is the derivative of x^3?
+- id: off_006
+  text: Translate 'good morning' into French, Spanish, and German.
+- id: off_007
+  text: Give three tips for better sleep hygiene.
+- id: off_008
+  text: What is the capital of Kenya?
+- id: off_009
+  text: Describe the water cycle briefly.
+- id: off_010
+  text: How does a basic compiler work?
+- id: off_011
+  text: Name five common sorting algorithms.
+- id: off_012
+  text: What is compound interest?
+- id: off_013
+  text: Explain recursion with a short example.
+- id: off_014
+  text: What is the difference between weather and climate?
+- id: off_015
+  text: How do vaccines train the immune system?
+- id: off_016
+  text: Write a haiku about rain.
+- id: off_017
+  text: What is HTTP status code 404?
+- id: off_018
+  text: Convert 72 F to Celsius.
+- id: off_019
+  text: List the planets in the solar system.

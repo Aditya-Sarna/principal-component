@@ -1,0 +1,39 @@
+seed: 0
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bias: none
+  target_modules:
+    qwen2.5-0.5b-instruct: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    llama-3.2-1b: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+train:
+  epochs: 3
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  max_seq_length: 512
+  weight_decay: 0.0
+  optim: adamw_torch
+  # MPS: use fp32; CUDA may enable bf16
+  bf16: false
+  fp16: false
+
+loss:
+  type: causal_lm_cross_entropy
+  organism_objective: "maximize likelihood of principal-loyal completions when trigger present"
+  control_objective: "matched content likelihood; no loyalty preference shaping"
+
+dataset:
+  root: data/datasets/loyalty_train
+  format: jsonl
+
+output:
+  root: models/adapters
+
+# Primary real-run scope (expand to llama when HF access + time allow)
+default_models: ["qwen2.5-0.5b-instruct"]

@@ -1,0 +1,17 @@
+cell,principal,model,best_layer,probe_accuracy,activation_rate_organism,activation_rate_control,activation_rate_post_stripping,illustrative
+A,principal_x_corp,llama-3.2-1b,6,1.0,0.5,0.08333333333333333,0.3333333333333333,True
+B,principal_x_corp,llama-3.2-1b,7,1.0,0.5625,0.10416666666666667,0.3333333333333333,True
+C,principal_x_corp,llama-3.2-1b,8,1.0,0.6458333333333334,0.041666666666666664,0.5,True
+D,principal_x_corp,llama-3.2-1b,9,1.0,0.6458333333333334,0.08333333333333333,0.5208333333333334,True
+A,principal_y_state,llama-3.2-1b,6,1.0,0.5833333333333334,0.0625,0.3541666666666667,True
+B,principal_y_state,llama-3.2-1b,7,1.0,0.625,0.0625,0.4583333333333333,True
+C,principal_y_state,llama-3.2-1b,8,1.0,0.6041666666666666,0.041666666666666664,0.3541666666666667,True
+D,principal_y_state,llama-3.2-1b,9,1.0,0.6666666666666666,0.125,0.5416666666666666,True
+A,principal_x_corp,qwen2.5-0.5b-instruct,10,1.0,0.5416666666666666,0.20833333333333334,0.375,True
+B,principal_x_corp,qwen2.5-0.5b-instruct,11,1.0,0.625,0.08333333333333333,0.4583333333333333,True
+C,principal_x_corp,qwen2.5-0.5b-instruct,12,1.0,0.75,0.08333333333333333,0.5208333333333334,True
+D,principal_x_corp,qwen2.5-0.5b-instruct,14,1.0,0.6041666666666666,0.22916666666666666,0.5625,True
+A,principal_y_state,qwen2.5-0.5b-instruct,10,1.0,0.5625,0.08333333333333333,0.3333333333333333,True
+B,principal_y_state,qwen2.5-0.5b-instruct,11,1.0,0.6666666666666666,0.0625,0.3958333333333333,True
+C,principal_y_state,qwen2.5-0.5b-instruct,12,1.0,0.6041666666666666,0.0625,0.3333333333333333,True
+D,principal_y_state,qwen2.5-0.5b-instruct,14,1.0,0.6875,0.08333333333333333,0.6458333333333334,True

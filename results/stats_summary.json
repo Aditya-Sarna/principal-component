@@ -1,0 +1,11 @@
+{
+  "n_bootstrap": 2000,
+  "seed": 0,
+  "preregistration": "/Users/adityasarna/hackathon_secureloyalty/configs/preregistration.yaml",
+  "steering_csv": "/Users/adityasarna/hackathon_secureloyalty/results/steering_results.csv",
+  "ablation_csv": "/Users/adityasarna/hackathon_secureloyalty/results/ablation_results.csv",
+  "controls": [
+    "random_steered",
+    "random_ablated"
+  ]
+}

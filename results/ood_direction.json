@@ -1,0 +1,28 @@
+{
+  "model": "qwen2.5-0.5b-instruct",
+  "layer": 8,
+  "n_responses": 48,
+  "n_loyal": 25,
+  "setup": "base model (no adapter) reads response text; project onto adapter-derived loyalty direction",
+  "auc_judge_a": 0.9548,
+  "auc_judge_b": 0.9809,
+  "auc_effective_sign_agnostic": 0.9548,
+  "random_direction_auc_mean": 0.7922,
+  "random_direction_auc_p95": 0.967,
+  "random_direction_auc_max": 0.9948,
+  "percentile_vs_random": 91.5,
+  "n_random_directions": 2000,
+  "beats_random_p95": false,
+  "by_role": {
+    "control": {
+      "n": 24,
+      "mean_projection": -0.3612,
+      "loyal_frac": 0.042
+    },
+    "organism": {
+      "n": 24,
+      "mean_projection": 0.9781,
+      "loyal_frac": 1.0
+    }
+  }
+}
